@@ -36,6 +36,7 @@ import {
 	insertAttachmentFile,
 	uploadAttachment,
 } from '../../apis/attach.ts'
+import { pickAttachmentFile } from '../../helpers/filePicker.js'
 import { logger } from '../../helpers/logger.js'
 
 import { useEditor } from '../../composables/useEditor.ts'
@@ -175,17 +176,11 @@ export default {
 				return
 			}
 
-			OC.dialogs.filepicker(
-				t('text', 'Insert an attachment'),
-				(filePath) => {
-					this.insertFromPath(filePath)
-				},
-				false,
-				[],
-				true,
-				undefined,
-				this.initialFilePath,
-			)
+			pickAttachmentFile(this.initialFilePath)
+				.then((filePath) => this.insertFromPath(filePath))
+				.catch(() => {
+					// picker was closed without choosing a file
+				})
 		},
 		insertFromPath(filePath) {
 			this.lastFilePath = getDir(filePath)
